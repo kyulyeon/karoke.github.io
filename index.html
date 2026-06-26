@@ -78,7 +78,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .snd{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--neon)}
 .std{font-size:20px;font-weight:900;color:#fff;margin:4px 0 2px}
 .sad{font-size:13px;color:var(--dim)}
-.lrc-cur{font-size:clamp(20px,5vw,32px);font-weight:900;text-align:center;line-height:1.5;min-height:48px;text-shadow:0 0 30px rgba(92,158,255,.3);background-image:linear-gradient(to right,var(--green) 50%,#fff 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position linear}
+.lrc-cur{font-size:clamp(20px,5vw,32px);font-weight:900;text-align:center;line-height:1.5;min-height:48px;text-shadow:0 0 30px rgba(92,158,255,.3);color:#fff}
 .lrc-nxt{font-size:clamp(14px,3vw,20px);color:rgba(255,255,255,.35);text-align:center;line-height:1.5;margin-top:10px;min-height:30px;transition:all .3s}
 .itag{font-size:13px;letter-spacing:3px;color:var(--neon);border:1px solid var(--ndim);padding:4px 14px;border-radius:20px;margin-top:10px;opacity:.7}
 .nosong{text-align:center;color:var(--dim);font-size:14px;line-height:2}
@@ -1485,14 +1485,6 @@ function stopPlay() {
   playing = false;
   paused = false;
 }
-function startLrcSweep(durSec){
-  const el=document.getElementById('lc');
-  el.style.transitionDuration='0s';
-  el.style.backgroundPosition='100% 0';
-  void el.offsetWidth; // 강제 리플로우 — 트랜지션 리셋 반영
-  el.style.transitionDuration=Math.max(durSec,0.1)+'s';
-  el.style.backgroundPosition='0% 0';
-}
 function updateLrc(){
   const cur=queue[0];if(!cur)return;
   const lc=document.getElementById('lc');
@@ -1503,19 +1495,11 @@ function updateLrc(){
     document.getElementById('itag').style.display=isInter?'':'none';
     lc.textContent=isInter?'':line;
     document.getElementById('ln').textContent=nxt;
-    if(!isInter){
-      const thisT=cur.lrc[lrcIdx][0];
-      const nextT=cur.lrc[lrcIdx+1]?cur.lrc[lrcIdx+1][0]:thisT+4;
-      startLrcSweep(Math.max(0.6,Math.min(nextT-thisT,6)));
-    } else {
-      lc.style.transitionDuration='0s'; lc.style.backgroundPosition='100% 0';
-    }
   } else if(cur.lyrics){
     const p=cur.lyrics[lrcIdx]||['',''];
     lc.textContent=p[0]||'';
     document.getElementById('ln').textContent=p[1]||'';
     document.getElementById('itag').style.display='none';
-    if(p[0])startLrcSweep(8); else { lc.style.transitionDuration='0s'; lc.style.backgroundPosition='100% 0'; }
   }
 }
 function seek(e) {
