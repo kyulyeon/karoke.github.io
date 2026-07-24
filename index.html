@@ -37,6 +37,25 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .qbtn:hover{border-color:var(--neon);background:var(--ndim)}
 .qbtn .ic{font-size:22px;margin-bottom:4px}
 .qbtn .lb{font-size:11px;color:var(--dim)}
+.stats-row{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.stat{text-align:center}
+.stat-num{font-family:'Share Tech Mono',monospace;font-size:24px;font-weight:700}
+.stat-lbl{font-size:11px;color:var(--dim);margin-top:2px}
+.stat-div{width:1px;height:28px;background:var(--bd)}
+.alpha-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px 16px;font-family:'Share Tech Mono',monospace;font-size:13px}
+.an-btn{cursor:pointer;opacity:.85;transition:opacity .15s}
+.an-btn:hover{opacity:1;text-shadow:0 0 8px currentColor}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:6px 16px 24px}
+.book-card{background:var(--bg3);border:1px solid var(--bd);border-top:3px solid var(--bc,var(--neon));border-radius:10px;padding:14px}
+.bc-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.bc-artist{font-weight:700;font-size:15px;flex:1}
+.bc-count{background:var(--bg2);color:var(--dim);font-size:11px;padding:2px 7px;border-radius:10px}
+.bc-more{color:var(--dim);font-size:14px}
+.bc-songs{display:flex;flex-direction:column;gap:8px}
+.bc-song{font-size:13px;color:var(--text);cursor:pointer;padding:2px 0;transition:color .15s}
+.bc-song:hover{color:var(--neon)}
+.hidden-legacy{display:none}
 .results{flex:1;overflow-y:auto}
 .rrow{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s}
 .rrow:hover{background:#14142a}
@@ -921,20 +940,24 @@ window.PitchShifter=PitchShifter;window.SoundTouch=SoundTouch;window.SimpleFilte
 
 <div id="sm" class="screen active">
   <div class="main-top">
-    <div class="logo">&#127925; 유하경 노래책</div>
-    <div class="logo-sub">KARAOKE SONG BOOK</div>
+    <div class="logo-sub" style="color:var(--pink)">&#127925; MY SONG BOOK</div>
+    <div class="logo">&#127908; 유하경's Song Book</div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num" id="statSongs" style="color:var(--green)">0</div><div class="stat-lbl">Songs</div></div>
+      <div class="stat-div"></div>
+      <div class="stat"><div class="stat-num" id="statArtists" style="color:var(--neon)">0</div><div class="stat-lbl">Artists</div></div>
+    </div>
   </div>
   <div class="srow">
-    <input class="sinput" id="ms" type="text" placeholder="번호 · 제목 · 가수 · 초성..." autocomplete="off">
-    <button class="btn-go" onclick="goSearch()">검색</button>
+    <input class="sinput" id="ms" type="text" placeholder="&#128269; 노래 또는 가수 검색..." autocomplete="off" oninput="renderBook()">
   </div>
-  <div class="sec-lbl">현재 예약곡 <span id="qcount" style="color:var(--pink)">0</span>곡</div>
-  <div class="qlist" id="qlist"></div>
-  <div class="quick">
-    <div class="qbtn" onclick="openSearch()"><div class="ic">&#128269;</div><div class="lb">곡 검색</div></div>
+  <div class="alpha-nav" id="alphaNav"></div>
+  <div class="quick" style="grid-template-columns:1fr 1fr">
     <div class="qbtn" onclick="randomPick()"><div class="ic">&#127922;</div><div class="lb">랜덤</div></div>
-    <div class="qbtn" onclick="gotoPlay()"><div class="ic">&#127908;</div><div class="lb">진행 화면</div></div>
+    <div class="qbtn" onclick="gotoPlay()"><div class="ic">&#127916;</div><div class="lb">진행 화면</div></div>
   </div>
+  <div class="book-grid" id="bookGrid"></div>
+  <div class="hidden-legacy"><span id="qcount">0</span><div class="qlist" id="qlist"></div></div>
 </div>
 
 <div id="ss" class="screen">
@@ -1145,22 +1168,23 @@ const SONGS = [
   ['02:16.64', '애인이 없다는거 맞죠'],
   ['02:19.94', '혹시 숨겨둔건 아니겠죠'],
   ['02:23.77', '믿어요'],
-  ['02:27.68', '그대의 말을 행여 있다해도 양보는 싫어'],
-  ['02:33.35', '그대는 그게 맘에 들어'],
-  ['02:36.96', '여자 많을듯한 겉모습에'],
-  ['02:40.75', '사실은 아무에게나'],
-  ['02:44.09', '마음 주지 않는 그런 남자죠'],
-  ['02:47.58', '집으로 들어가는 길인가요'],
-  ['02:51.33', '그대의 어깨가 무거워 보여'],
-  ['02:55.45', '이런 나 당돌한가요'],
-  ['02:58.68', '술한잔 사주실래요'],
-  ['03:02.73', '야 이야이 야이야이 날봐요'],
-  ['03:06.55', '우리 마음 속이지는 말아요'],
-  ['03:10.24', '날 기다렸다고 먼저 얘기하면'],
-  ['03:15.02', '손해라도 보나요'],
-  ['03:17.46', '야 이야이 야이야이 말해요'],
-  ['03:21.19', '그대 여자 되달라고 말해요'],
-  ['03:24.97', '난 이미 오래전 그대 여자이고 싶었어요'],
+  ['02:25.68', '그대의 말을 행여 있다해도 양보는 싫어'],
+  ['02:31.35', '그대는 그게 맘에 들어'],
+  ['02:34.96', '여자 많을듯한 겉모습에'],
+  ['02:38.75', '사실은 아무에게나'],
+  ['02:42.09', '마음 주지 않는 그런 남자죠'],
+  ['02:45.38', '집으로 들어가는 길인가요'],
+  ['02:48.83', '그대의 어깨가 무거워 보여'],
+ 
+  ['02:53.00', '이런 나 당돌한가요'],
+  ['02:56.50', '술한잔 사주실래요'],
+  ['03:00.46', '야 이야이 야이야이 날봐요'],
+  ['03:03.60', '우리 마음 속이지는 말아요'],
+  ['03:07.64', '날 기다렸다고 먼저 얘기하면'],
+  ['03:12.02', '손해라도 보나요'],
+  ['03:14.46', '야 이야이 야이야이 말해요'],
+  ['03:17.99', '그대 여자 되달라고 말해요'],
+  ['03:22.00', '난 이미 오래전 그대 여자이고 싶었어요'],
 ]
   },
     {
@@ -1218,6 +1242,1640 @@ lrc: [
 ]
   },
   // ──────────────────────────────────────────────────────────────
+  {
+    num:'0003', title:'보라빛 향기', artist:'강수지',
+    cover:'image/3.png',
+    music:'music/3.mp3',
+   duration:303, jumps:['00:15.60','01:51.10'],
+    lrc: [
+    ['00:00.00', '간주중'],
+  ['00:15.69', '3'],
+   ['00:16.69', '2'], 
+   ['00:17.69', '1'],
+['00:18.99', '그대 모습은 보라빛처럼'],
+  ['00:26.83', '살며시 다가왔지'],
+  ['00:34.39', '예쁜 두 눈엔 향기가 어려'],
+  ['00:41.85', '잊을 수가 없었네'],
+  ['00:49.06', '언제나 우리 웃을 수 있는'],
+  ['00:56.61', '아름다운 얘기들을 만들어 가요'],
+  ['01:04.68', '외로움이 다가와도'],
+  ['01:08.87', '그대 슬퍼 하지마'],
+  ['01:12.60', '답답한 내 맘이 더 아파오잖아'],
+  ['01:19.91', '길을 걷다 마주치는'],
+  ['01:24.21', '많은 사람들 중에'],
+  ['01:28.37', '그댄 나에게 사랑을 건네 준 사람'],
+   ['01:37.00', '간주중'],
+  ['01:52.09', '3'],
+  ['01:53.09', '2'], 
+  ['01:54.09', '1'],
+['01:55.09', '그대 모습은 보라빛처럼'],
+  ['02:03.36', '살며시 다가왔지'],
+  ['02:10.12', '예쁜 두 눈엔 향기가 어려'],
+  ['02:17.33', '잊을 수가 없었네'],
+  ['02:25.35', '언제나 우리 웃을 수 있는'],
+  ['02:32.70', '아름다운 얘기들을 만들어 가요'],
+  ['02:40.81', '외로움이 다가와도'],
+  ['02:44.94', '그대 슬퍼 하지마'],
+  ['02:48.71', '답답한 내 맘이 더 아파오잖아'],
+  ['02:56.14', '길을 걷다 마주치는'],
+  ['03:00.32', '많은 사람들 중에'],
+  ['03:04.32', '그댄 나에게 사랑을 건네 준 사람']
+]
+  },
+  {
+    num:'0004', title:'기억해줘요 내 모든 날과 그때를', artist:'거미',
+    cover:'image/4.png',
+    music:'music/4.mp3',
+      duration:319, jumps:['01:40.10'],
+    lrc: [
+  ['00:00.00', '2'], 
+  ['00:01.00', '1'],
+  ['00:02.42', '듣고 있나요 나의 이 모든 얘기를'],
+ ['00:09.45', '그댈 향한 내 깊은 진심을'],
+['00:17.48', '매일 그리움 속에 그대를 불러보지만'],
+  ['00:24.84', '닿을 수 없는 마음을 나도 이젠 알 것 같아요'],
+  ['00:33.89', '내 안의 그대를 놓을 수 없네요'],
+  ['00:40.46', '애써도 그게 잘 안 돼요'],
+  ['00:47.87', '마음과 반대로 밀어내려 할수록'],
+  ['00:54.51', '이토록 더 아파지네요'],
+  ['01:00.29', '기억하나요 나의 이 모든 얘기를'],
+  ['01:07.08', '그댈 향한 내 깊은 진심을'],
+  ['01:14.70', '매일 그리움 속에 그대를 불러보지만'],
+  ['01:22.21', '닿을 수 없는 마음을 나도 이젠 알 것 같아요'],
+  ['01:30.00', '간주중'],
+['01:40.69', '3'],
+  ['01:41.69', '2'],
+  ['01:42.69', '1'],
+  ['01:43.20', '스쳐 가는 이 계절을 지나'],
+  ['01:49.42', '언젠가는 멀어질 걸 아니까'],
+  ['01:55.99', '더 모질게 그댈 밀어냈어요 너무'],
+  ['02:02.96', '가슴이 미칠 듯 아파도'],
+  ['02:09.23', '듣고 있나요 나의 이 모든 얘기를'],
+  ['02:16.33', '그댈 향한 내 깊은 진심을'],
+  ['02:23.96', '매일 그리움 속에 그대를 불러보지만'],
+  ['02:31.30', '닿을 수 없는 마음을 나도 이젠 알 것 같아요'],
+  ['02:39.21', '아무 이유 없이 눈물 나는 날에는'],
+  ['02:44.85', '그댈 찾아가고 있네요 이렇게'],
+  ['02:56.21', '기억해 줘요 내 모든 날과 그때를'],
+  ['03:03.35', '지울수록 선명해지니까'],
+  ['03:10.92', '가슴 아프겠지만 그대를 보내야 해요'],
+  ['03:18.37', '나를 기억해 주세요 나 그대만 사랑했음을']
+]
+  },
+  {
+    num:'0005', title:'어른아이', artist:'거미',
+    cover:'image/5.png',
+    music:'music/5.mp3',
+    duration:317, jumps:['0:14.10'],
+    lrc: [
+  ['00:00.00', '간주중'],
+  ['00:15.40', '3'],
+   ['00:16.40', '2'], 
+   ['00:17.40', '1'],
+  ['00:18.40', '착한 아이처럼'],
+  ['00:22.30', '말만 잘 들으라 해서'],
+  ['00:26.51', '시키는 대로 했는데 yeah yeah'],
+  ['00:30.92', '자꾸 지겨워해 yeah'],
+  ['00:36.93', '내가 봐도 나는 정말 쉬웠어'],
+  ['00:40.39', '난 울다가도 사랑 주면 웃었어'],
+  ['00:44.59', '늘 나를 쉽게 다루는 건'],
+  ['00:47.57', '막대사탕 같은 사랑 uh yeah yeah'],
+  ['00:53.25', '향기 가득 배어있는 단물이'],
+  ['00:57.00', '꼭 보기 좋게 물들은 혀끝이'],
+  ['01:00.93', '나 혼자 가진 매력인 듯'],
+  ['01:04.04', '착각 속에 빠졌지만 oh'],
+  ['01:07.96', '(착한 아이처럼) um 아이처럼'],
+  ['01:12.09', '(말만 잘 들으라 해서) yeah 들으라 해서'],
+  ['01:16.38', '시키는 대로 했는데 yeah yeah'],
+  ['01:20.40', '자꾸 지겨워해 yeah yeah'],
+  ['01:24.99', '(아무리 떼를 써도) um 떼를 써도'],
+  ['01:28.96', '(차라리 토라져봐도) 토라져봐도'],
+  ['01:32.94', '(남자가 주는 이별에) um yeah yeah'],
+  ['01:37.49', '항상 울기만 해 oh, yeah baby'],
+  ['01:43.39', '호기심에 다가오던 사랑이 (사랑이)'],
+  ['01:47.53', '내게 싫증 내고서 떠나도 (떠나도)'],
+  ['01:51.20', '아이같이 금방 잊고'],
+  ['01:54.16', '다시 사랑받길 원해 yeah'],
+  ['01:58.29', '착한 아이처럼 (착한 아이처럼)'],
+  ['02:02.17', '말만 잘 들으라 해서 (oh 들으라 해서)'],
+  ['02:06.29', '시키는 대로 했는데 (yeah, yeah, yeah)'],
+ ['02:10.84', '자꾸 지겨워해'],
+  ['02:14.90', '(아무리 떼를 써도) 아무리 떼를 써도'],
+  ['02:18.91', '차라리 토라져봐도'],
+  ['02:23.09', '남자가 주는 이별에 (yeah, yeah)'],
+  ['02:27.31', '항상 울기만 해 yeah, oh'],
+  ['02:33.42', '(남자들은 다) 난 믿지 않아'],
+['02:37.10', '언제나 아픈 사랑도 더 하지 않아'],
+  ['02:40.93', '매일 밤 혼잣말로만 날 위로해도'],
+  ['02:45.15', '난 사랑 없이 못 사나 봐 못 사나 봐 (못 사나 봐)'],
+['02:52.90', '첫사랑에 속고'],
+  ['02:56.72', '또 다른 시작을 해도 (oh, yeah)'],
+  ['03:00.72', '어느새 손을 놓은 채 yeah'],
+  ['03:05.05', '모두 떠나가네 yeah yeah'],
+  ['03:09.32', '한숨이 늘어가고 (한숨이 늘어가고)'],
+  ['03:13.46', '눈물이 나를 적셔도 (oh, oh yeah)'],
+  ['03:17.60', '반복된 사랑놀이에 yeah yeah (oh oh)'],
+  ['03:22.19', '울고 웃네 yeah']
+]
+  },
+  {
+    num:'0006', title:'친구라도 될 걸 그랬어', artist:'거미',
+    cover:'image/6.png',
+    music:'music/6.mp3',
+     duration:317, jumps:['0:16.10'],
+    lrc: [
+   ['00:00.00', '간주중'],
+  ['00:17.40', '3'],
+   ['00:18.40', '2'], 
+   ['00:19.40', '1'],
+  ['00:20.46', '벌써 넌 내가 편하니'],
+  ['00:28.66', '웃으며 인사할 만큼'],
+  ['00:36.12', '까맣게 나를 잊었니'],
+  ['00:40.19', '니 곁에 있는 사람'],
+  ['00:44.34', '소개할 만큼'],
+  ['00:51.42', '견디긴 너무 힘든데'],
+  ['00:58.87', '자꾸만 울고 싶은데'],
+  ['01:06.62', '내 옆이 아닌 자리에'],
+ ['01:11.54', '너를 보고 있는 게'],
+  ['01:15.75', '왜 그게 행복한 걸까'],
+  ['01:20.74', '친구라도 될 걸 그랬어 모두 다 잊고서'],
+  ['01:28.30', '다른 사람 만나는 널 보아도 슬프지 않게'],
+  ['01:35.59', '그저 바라보고 있었어'],
+['01:39.90', '한참 동안 니 옆에 그 사람까지도'],
+  ['01:47.77', '잠시라도 더 보려고'],
+  ['01:51.56', '다시 혹시라도 널 보게 되면'],
+  ['01:57.13', '그땐 모르는 척 해볼게'],
+  ['02:03.15', '웃어도 볼게 지금의 너처럼'],
+['02:16.15', '눈 감지 말고 보낼걸'],
+['02:24.12', '가는 널 꼭 지켜볼걸'],
+ ['02:32.27', '차가운 너의 걸음에'],
+  ['02:36.29', '마지막 내 눈물도'],
+  ['02:41.30', '묻혀서 보내버릴걸'],
+  ['02:45.84', '너무 모진 너의 모습이 미워져버려서'],
+  ['02:53.51', '다른 사람 만나는 널 보아도 슬프지 않게'],
+  ['03:00.67', '그저 바라보고 있었어'],
+  ['03:05.17', '한참 동안 니 옆에 그 사람까지도'],
+  ['03:13.07', '잠시라도 더 보려고'],
+  ['03:16.78', '다시 혹시라도 널 보게 되면'],
+  ['03:22.43', '그땐 모르는 척 해볼게'],
+  ['03:28.30', '웃어도 볼게 지금의 너처럼'],
+  ['03:35.83', '차라리 잘된 것 같아'],
+  ['03:40.40', '다시 널 또 한 번 미워할 수 있을 테니'],
+  ['03:47.42', '혹시 아직 너도 나처럼'],
+  ['03:51.53', '편해지지 못하고 아파만 하는 거니'],
+  ['03:59.75', '애써 너도 참는거니'],
+  ['04:03.74', '혹시 니가 다시 돌아올까 봐'],
+  ['04:09.42', '나의 곁은 아직 그대로'],
+  ['04:17.47', '비워져 있어 너의 자리라서']
+]
+  },
+  {
+    num:'0007', title:'You Are My Everything', artist:'거미',
+    cover:'image/7.png',
+    music:'music/7.mp3',
+      duration:319, jumps:['0:15.10'],
+    lrc: [
+ ['00:00.00', '간주중'],
+  ['00:16.40', '3'],
+  ['00:17.40', '2'],
+  ['00:18.40', '1'],
+  ['00:19.42', '처음부터 그대였죠'],
+  ['00:26.62', '나에게 다가올 한 사람'],
+  ['00:33.50', '단 한 번의 스침에도'],
+  ['00:39.89', '내 눈빛이 말을 하죠'],
+  ['00:47.86', '바람처럼 스쳐 가는'],
+  ['00:54.76', '인연이 아니길 바래요'],
+  ['01:01.94', '바보처럼 먼저 말하지 못했죠'],
+  ['01:10.42', '할 수가 없었죠'],
+  ['01:17.27', 'You are my everything'],
+  ['01:21.91', '별처럼 쏟아지는 운명에'],
+  ['01:28.92', '그대라는 사람을 만나고'],
+  ['01:33.04', '멈춰버린 내 가슴속에'],
+  ['01:40.74', '단 하나의 사랑'],
+  ['01:45.41', 'You are my everything'],
+  ['01:54.95', '안갯속에 피어나는'],
+  ['02:01.68', '하얗게 물들은 그대 모습'],
+  ['02:08.83', '한순간에 내게 심장이'],
+  ['02:15.66', '멈출 듯 다가와 버렸죠'],
+  ['02:24.46', 'You are my everything'],
+  ['02:28.90', '별처럼 쏟아지는 운명에'],
+  ['02:35.93', '그대라는 사람을 만나고'],
+  ['02:40.76', '멈춰버린 내 가슴속에'],
+  ['02:47.87', '단 하나의 사랑'],
+  ['02:52.55', 'You are my everything'],
+  ['02:58.06', '시작도 못 했던 나의 사랑을'],
+  ['03:04.30', '이제는 말할 수 있죠'],
+  ['03:07.97', '누구도 가질 수 없는 기적인데'],
+  ['03:13.93', 'You are my everything'],
+  ['03:18.40', '뜨거운 내 사랑은 그댄 걸'],
+  ['03:25.77', '계절이 변해도 난 이곳에'],
+  ['03:30.25', '멈춰버린 내 가슴속에'],
+  ['03:37.12', '단 하나의 사랑'],
+  ['03:42.30', 'You are my everything']
+]
+  },
+  {
+    num:'0008', title:'구르미 그린 달빛', artist:'거미',
+    cover:'image/8.png',
+    music:'music/8.mp3',
+       duration:317, jumps:['0:13.10','1:31.10'],
+    lrc: [
+       ['00:00.00', '간주중'],
+  ['00:14.40', '3'],
+  ['00:15.40', '2'],
+  ['00:16.40', '1'],
+  ['00:17.09', '말하지 않아도 난 알아요'],
+['00:23.91', '그대 안에 오직 한사람'],
+  ['00:28.04', '바로 나란걸'],
+  ['00:31.87', '떨리는 내 맘을 들킬까봐'],
+  ['00:38.35', '숨조차 크게 쉬지 못한'],
+  ['00:42.92', '그런 나였죠'],
+  ['00:46.62', '겁이 많아 숨기만 했지만'],
+  ['00:52.29', '내 사랑을 그대가 부르면'],
+  ['00:57.40', '용기 내 볼게요'],
+  ['01:00.41', '얼어있던 꽃잎에'],
+  ['01:04.13', '그대를 담아서'],
+  ['01:07.67', '불어오는 바람에'],
+  ['01:12.07', '그대 내게 오는 날'],
+  ['01:15.89', '나를 스쳐 지나치지 않도록'],
+  ['01:22.42', '그대만 보며 살아요'],
+    ['01:32.40', '3'],
+  ['01:33.40', '2'],
+  ['01:34.40', '1'],
+  ['01:35.79', '아무도 모르게 키워왔죠'],
+  ['01:40.79', '혹시 그대가 눈치챌까'],
+  ['01:45.87', '내 맘을 졸이고'],
+  ['01:49.14', '겁이 많아 숨기만 했지만'],
+  ['01:54.93', '내 사랑을 그대가 부르면'],
+  ['02:00.05', '용기 내 볼게요'],
+  ['02:03.67', '얼어있던 꽃잎에'],
+  ['02:07.76', '그대를 담아서'],
+  ['02:11.40', '불어오는 바람에'],
+  ['02:14.58', '그대 내게 오는 날'],
+  ['02:18.33', '나를 스쳐 지나치지 않도록'],
+  ['02:25.16', '기도 할게요'],
+  ['02:30.41', '더 이상 망설이지 않을게요'],
+  ['02:36.88', '그대라면 어디든 난 괜찮아요'],
+  ['02:45.19', '하찮은 나를 믿어준 사람'],
+  ['02:51.21', '그대 곁에서 이 사랑을'],
+  ['02:55.48', '지킬게요'],
+  ['02:59.00', '내 사랑이 그대를 부르면 용기 내 줄래요'],
+  ['03:06.45', '얼어있던 꽃잎에 그대를 담아서'],
+  ['03:13.85', '불어오는 바람에 그대 내게 오는 날'],
+  ['03:21.85', '나를 스쳐 지나치지 않도록'],
+  ['03:28.38', '그대만보며 살아요']
+]
+  },
+  {
+    num:'0009', title:'기다린 만큼, 더', artist:'검정치마',
+    cover:'image/9.png',
+    music:'music/9.mp3',
+    lrc: []
+  },
+  {
+    num:'0010', title:'나의 X에게', artist:'경서',
+    cover:'image/10.png',
+    music:'music/10.mp3',
+    lrc: []
+  },
+  {
+    num:'0011', title:'밤하늘의 별을', artist:'경서',
+    cover:'image/11.png',
+    music:'music/11.mp3',
+    lrc: []
+  },
+  {
+    num:'0012', title:'이 별', artist:'길구봉구',
+    cover:'image/12.png',
+    music:'music/12.mp3',
+    lrc: []
+  },
+  {
+    num:'0013', title:'그대만 보여서', artist:'김나영',
+    cover:'image/13.png',
+    music:'music/13.mp3',
+    lrc: []
+  },
+  {
+    num:'0014', title:'봄 내음보다 너를', artist:'김나영',
+    cover:'image/14.png',
+    music:'music/14.mp3',
+    lrc: []
+  },
+  {
+    num:'0015', title:'보고 싶다', artist:'김범수',
+    cover:'image/15.png',
+    music:'music/15.mp3',
+    lrc: []
+  },
+  {
+    num:'0016', title:'사랑의 시작은 고백에서부터', artist:'김범수',
+    cover:'image/16.png',
+    music:'music/16.mp3',
+    lrc: []
+  },
+  {
+    num:'0017', title:'사랑해요', artist:'김범수',
+    cover:'image/17.png',
+    music:'music/17.mp3',
+    lrc: []
+  },
+  {
+    num:'0018', title:'슬픔활용법', artist:'김범수',
+    cover:'image/18.png',
+    music:'music/18.mp3',
+    lrc: []
+  },
+  {
+    num:'0019', title:'지나간다', artist:'김범수',
+    cover:'image/19.png',
+    music:'music/19.mp3',
+    lrc: []
+  },
+  {
+    num:'0020', title:'꺼내본다', artist:'김범수',
+    cover:'image/20.png',
+    music:'music/20.mp3',
+    lrc: []
+  },
+  {
+    num:'0021', title:'끝사랑', artist:'김범수',
+    cover:'image/21.png',
+    music:'music/21.mp3',
+    lrc: []
+  },
+  {
+    num:'0022', title:'꽃길', artist:'김세정',
+    cover:'image/22.png',
+    music:'music/22.mp3',
+    lrc: []
+  },
+  {
+    num:'0023', title:'사랑에 빠지고 싶다', artist:'김조한',
+    cover:'image/23.png',
+    music:'music/23.mp3',
+    lrc: []
+  },
+  {
+    num:'0024', title:'사랑비', artist:'김태우',
+    cover:'image/24.png',
+    music:'music/24.mp3',
+    lrc: []
+  },
+  {
+    num:'0025', title:'그때 그 아인', artist:'김필',
+    cover:'image/25.png',
+    music:'music/25.mp3',
+    lrc: []
+  },
+  {
+    num:'0026', title:'기댈곳', artist:'김필',
+    cover:'image/26.png',
+    music:'music/26.mp3',
+    lrc: []
+  },
+  {
+    num:'0027', title:'다시 사랑한다면', artist:'김필',
+    cover:'image/27.png',
+    music:'music/27.mp3',
+    lrc: []
+  },
+  {
+    num:'0028', title:'청춘', artist:'김필',
+    cover:'image/28.png',
+    music:'music/28.mp3',
+    lrc: []
+  },
+  {
+    num:'0029', title:'그녀가 웃잖아....', artist:'김형중',
+    cover:'image/29.png',
+    music:'music/29.mp3',
+    lrc: []
+  },
+  {
+    num:'0030', title:'그랬나봐', artist:'김형중',
+    cover:'image/30.png',
+    music:'music/30.mp3',
+    lrc: []
+  },
+  {
+    num:'0031', title:'운이좋았지', artist:'권진아',
+    cover:'image/31.png',
+    music:'music/31.mp3',
+    lrc: []
+  },
+  {
+    num:'0032', title:'이별 뒷면', artist:'권진아',
+    cover:'image/32.png',
+    music:'music/32.mp3',
+    lrc: []
+  },
+  {
+    num:'0033', title:'위로', artist:'권진아',
+    cover:'image/33.png',
+    music:'music/33.mp3',
+    lrc: []
+  },
+  {
+    num:'0034', title:'I\'m In Love', artist:'나르샤',
+    cover:'image/34.png',
+    music:'music/34.mp3',
+    lrc: []
+  },
+  {
+    num:'0035', title:'슬픈 인연', artist:'나미',
+    cover:'image/35.png',
+    music:'music/35.mp3',
+    lrc: []
+  },
+  {
+    num:'0036', title:'길에서', artist:'나비',
+    cover:'image/36.png',
+    music:'music/36.mp3',
+    lrc: []
+  },
+  {
+    num:'0037', title:'잘 된 일이야', artist:'나비',
+    cover:'image/37.png',
+    music:'music/37.mp3',
+    lrc: []
+  },
+  {
+    num:'0038', title:'나였으면', artist:'나윤권',
+    cover:'image/38.png',
+    music:'music/38.mp3',
+    lrc: []
+  },
+  {
+    num:'0039', title:'그대만 있다면', artist:'너드커넥션',
+    cover:'image/39.png',
+    music:'music/39.mp3',
+    lrc: []
+  },
+  {
+    num:'0040', title:'좋은 밤 좋은 꿈', artist:'너드커넥션',
+    cover:'image/40.png',
+    music:'music/40.mp3',
+    lrc: []
+  },
+  {
+    num:'0041', title:'지나오다', artist:'닐로',
+    cover:'image/41.png',
+    music:'music/41.mp3',
+    lrc: []
+  },
+  {
+    num:'0042', title:'기억을 걷는 시간', artist:'넬',
+    cover:'image/42.png',
+    music:'music/42.mp3',
+    lrc: []
+  },
+  {
+    num:'0043', title:'난 너에게', artist:'다비치',
+    cover:'image/43.png',
+    music:'music/43.mp3',
+    lrc: []
+  },
+  {
+    num:'0044', title:'모르시나요', artist:'다비치',
+    cover:'image/44.png',
+    music:'music/44.mp3',
+    lrc: []
+  },
+  {
+    num:'0045', title:'미워도 사랑하니까', artist:'다비치',
+    cover:'image/45.png',
+    music:'music/45.mp3',
+    lrc: []
+  },
+  {
+    num:'0046', title:'사랑과 전쟁', artist:'다비치',
+    cover:'image/46.png',
+    music:'music/46.mp3',
+    lrc: []
+  },
+  {
+    num:'0047', title:'슬픈 다짐', artist:'다비치',
+    cover:'image/47.png',
+    music:'music/47.mp3',
+    lrc: []
+  },
+  {
+    num:'0048', title:'이 사랑', artist:'다비치',
+    cover:'image/48.png',
+    music:'music/48.mp3',
+    lrc: []
+  },
+  {
+    num:'0049', title:'8282', artist:'다비치',
+    cover:'image/49.png',
+    music:'music/49.mp3',
+    lrc: []
+  },
+  {
+    num:'0050', title:'OHAYO MY NIGHT', artist:'디핵, PATEKO',
+    cover:'image/50.png',
+    music:'music/50.mp3',
+    lrc: []
+  },
+  {
+    num:'0051', title:'salty', artist:'데이먼스 이어',
+    cover:'image/51.png',
+    music:'music/51.mp3',
+    lrc: []
+  },
+  {
+    num:'0052', title:'yours', artist:'데이먼스 이어',
+    cover:'image/52.png',
+    music:'music/52.mp3',
+    lrc: []
+  },
+  {
+    num:'0053', title:'그대만 있다면', artist:'러브홀릭',
+    cover:'image/53.png',
+    music:'music/53.mp3',
+    lrc: []
+  },
+  {
+    num:'0054', title:'인형의 꿈', artist:'러브홀릭',
+    cover:'image/54.png',
+    music:'music/54.mp3',
+    lrc: []
+  },
+  {
+    num:'0055', title:'내 사랑 내 곁에', artist:'럼블피쉬',
+    cover:'image/55.png',
+    music:'music/55.mp3',
+    lrc: []
+  },
+  {
+    num:'0056', title:'비와 당신', artist:'럼블피쉬',
+    cover:'image/56.png',
+    music:'music/56.mp3',
+    lrc: []
+  },
+  {
+    num:'0057', title:'그때 헤어지면 돼', artist:'로이킴',
+    cover:'image/57.png',
+    music:'music/57.mp3',
+    lrc: []
+  },
+  {
+    num:'0058', title:'내게 사랑이 뭐냐고 물어본다면', artist:'로이킴',
+    cover:'image/58.png',
+    music:'music/58.mp3',
+    lrc: []
+  },
+  {
+    num:'0059', title:'달리 표현할 수 없어요', artist:'로이킴',
+    cover:'image/59.png',
+    music:'music/59.mp3',
+    lrc: []
+  },
+  {
+    num:'0060', title:'곰인형', artist:'린',
+    cover:'image/60.png',
+    music:'music/60.mp3',
+    lrc: []
+  },
+  {
+    num:'0061', title:'시간을 거슬러', artist:'린',
+    cover:'image/61.png',
+    music:'music/61.mp3',
+    lrc: []
+  },
+  {
+    num:'0062', title:'자기야 여보야 사랑아', artist:'린',
+    cover:'image/62.png',
+    music:'music/62.mp3',
+    lrc: []
+  },
+  {
+    num:'0063', title:'...사랑했잖아...', artist:'린',
+    cover:'image/63.png',
+    music:'music/63.mp3',
+    lrc: []
+  },
+  {
+    num:'0064', title:'Marry Me', artist:'마크툽',
+    cover:'image/64.png',
+    music:'music/64.mp3',
+    lrc: []
+  },
+  {
+    num:'0065', title:'결혼', artist:'문문',
+    cover:'image/65.png',
+    music:'music/65.mp3',
+    lrc: []
+  },
+  {
+    num:'0066', title:'비행운', artist:'문문',
+    cover:'image/66.png',
+    music:'music/66.mp3',
+    lrc: []
+  },
+  {
+    num:'0067', title:'나의 모든 이들에게,', artist:'밍기뉴',
+    cover:'image/67.png',
+    music:'music/67.mp3',
+    lrc: []
+  },
+  {
+    num:'0068', title:'선물', artist:'멜로망스',
+    cover:'image/68.png',
+    music:'music/68.mp3',
+    lrc: []
+  },
+  {
+    num:'0069', title:'애쓰지 마요', artist:'박보람',
+    cover:'image/69.png',
+    music:'music/69.mp3',
+    lrc: []
+  },
+  {
+    num:'0070', title:'예뻐졌다', artist:'박보람',
+    cover:'image/70.png',
+    music:'music/70.mp3',
+    lrc: []
+  },
+  {
+    num:'0071', title:'혜화동', artist:'박보람',
+    cover:'image/71.png',
+    music:'music/71.mp3',
+    lrc: []
+  },
+  {
+    num:'0072', title:'YOU AND I', artist:'박봄',
+    cover:'image/72.png',
+    music:'music/72.mp3',
+    lrc: []
+  },
+  {
+    num:'0073', title:'노력', artist:'박원',
+    cover:'image/73.png',
+    music:'music/73.mp3',
+    lrc: []
+  },
+  {
+    num:'0074', title:'헤어지자 말해요', artist:'박재정',
+    cover:'image/74.png',
+    music:'music/74.mp3',
+    lrc: []
+  },
+  {
+    num:'0075', title:'그런 일은', artist:'박화요비',
+    cover:'image/75.png',
+    music:'music/75.mp3',
+    lrc: []
+  },
+  {
+    num:'0076', title:'어떤가요', artist:'박화요비',
+    cover:'image/76.png',
+    music:'music/76.mp3',
+    lrc: []
+  },
+  {
+    num:'0077', title:'늦은후회', artist:'보보',
+    cover:'image/77.png',
+    music:'music/77.mp3',
+    lrc: []
+  },
+  {
+    num:'0078', title:'가리워진 길', artist:'볼빨간사춘기',
+    cover:'image/78.png',
+    music:'music/78.mp3',
+    lrc: []
+  },
+  {
+    num:'0079', title:'나들이 갈까', artist:'볼빨간사춘기',
+    cover:'image/79.png',
+    music:'music/79.mp3',
+    lrc: []
+  },
+  {
+    num:'0080', title:'나만, 봄', artist:'볼빨간사춘기',
+    cover:'image/80.png',
+    music:'music/80.mp3',
+    lrc: []
+  },
+  {
+    num:'0081', title:'나의 사춘기에게', artist:'볼빨간사춘기',
+    cover:'image/81.png',
+    music:'music/81.mp3',
+    lrc: []
+  },
+  {
+    num:'0082', title:'너는 내 세상이었어', artist:'볼빨간사춘기',
+    cover:'image/82.png',
+    music:'music/82.mp3',
+    lrc: []
+  },
+  {
+    num:'0083', title:'민들레', artist:'볼빨간사춘기',
+    cover:'image/83.png',
+    music:'music/83.mp3',
+    lrc: []
+  },
+  {
+    num:'0084', title:'심술', artist:'볼빨간사춘기',
+    cover:'image/84.png',
+    music:'music/84.mp3',
+    lrc: []
+  },
+  {
+    num:'0085', title:'처음부터 너와 나', artist:'볼빨간사춘기',
+    cover:'image/85.png',
+    music:'music/85.mp3',
+    lrc: []
+  },
+  {
+    num:'0086', title:'프리지아', artist:'볼빨간사춘기',
+    cover:'image/86.png',
+    music:'music/86.mp3',
+    lrc: []
+  },
+  {
+    num:'0087', title:'Mermaid', artist:'볼빨간사춘기',
+    cover:'image/87.png',
+    music:'music/87.mp3',
+    lrc: []
+  },
+  {
+    num:'0088', title:'X Song', artist:'볼빨간사춘기',
+    cover:'image/88.png',
+    music:'music/88.mp3',
+    lrc: []
+  },
+  {
+    num:'0089', title:'#첫사랑', artist:'볼빨간사춘기',
+    cover:'image/89.png',
+    music:'music/89.mp3',
+    lrc: []
+  },
+  {
+    num:'0090', title:'앵콜요청금지', artist:'브로콜리너마저',
+    cover:'image/90.png',
+    music:'music/90.mp3',
+    lrc: []
+  },
+  {
+    num:'0091', title:'마지막처럼', artist:'블랙핑크',
+    cover:'image/91.png',
+    music:'music/91.mp3',
+    lrc: []
+  },
+  {
+    num:'0092', title:'불장난', artist:'블랙핑크',
+    cover:'image/92.png',
+    music:'music/92.mp3',
+    lrc: []
+  },
+  {
+    num:'0093', title:'Forever Young', artist:'블랙핑크',
+    cover:'image/93.png',
+    music:'music/93.mp3',
+    lrc: []
+  },
+  {
+    num:'0094', title:'편지', artist:'비비',
+    cover:'image/94.png',
+    music:'music/94.mp3',
+    lrc: []
+  },
+  {
+    num:'0095', title:'체념', artist:'빅마마',
+    cover:'image/95.png',
+    music:'music/95.mp3',
+    lrc: []
+  },
+  {
+    num:'0096', title:'첫사랑', artist:'백아',
+    cover:'image/96.png',
+    music:'music/96.mp3',
+    lrc: []
+  },
+  {
+    num:'0097', title:'그건 아마 우리의 잘못은 아닐 거야', artist:'백예린',
+    cover:'image/97.png',
+    music:'music/97.mp3',
+    lrc: []
+  },
+  {
+    num:'0098', title:'그럴때마다', artist:'백예린',
+    cover:'image/98.png',
+    music:'music/98.mp3',
+    lrc: []
+  },
+  {
+    num:'0099', title:'산책', artist:'백예린',
+    cover:'image/99.png',
+    music:'music/99.mp3',
+    lrc: []
+  },
+  {
+    num:'0100', title:'Antifreeze', artist:'백예린',
+    cover:'image/100.png',
+    music:'music/100.mp3',
+    lrc: []
+  },
+  {
+    num:'0101', title:'Bye bye my blue', artist:'백예린',
+    cover:'image/101.png',
+    music:'music/101.mp3',
+    lrc: []
+  },
+  {
+    num:'0102', title:'사랑안해', artist:'백지영',
+    cover:'image/102.png',
+    music:'music/102.mp3',
+    lrc: []
+  },
+  {
+    num:'0103', title:'잊지 말아요', artist:'백지영',
+    cover:'image/103.png',
+    music:'music/103.mp3',
+    lrc: []
+  },
+  {
+    num:'0104', title:'달에 지다', artist:'베이지',
+    cover:'image/104.png',
+    music:'music/104.mp3',
+    lrc: []
+  },
+  {
+    num:'0105', title:'갈 수가 없어', artist:'벤',
+    cover:'image/105.png',
+    music:'music/105.mp3',
+    lrc: []
+  },
+  {
+    num:'0106', title:'취기를 빌려', artist:'산들',
+    cover:'image/106.png',
+    music:'music/106.mp3',
+    lrc: []
+  },
+  {
+    num:'0107', title:'짝사랑', artist:'산들',
+    cover:'image/107.png',
+    music:'music/107.mp3',
+    lrc: []
+  },
+  {
+    num:'0108', title:'도망가자', artist:'선우정아',
+    cover:'image/108.png',
+    music:'music/108.mp3',
+    lrc: []
+  },
+  {
+    num:'0109', title:'거리에서', artist:'성시경',
+    cover:'image/109.png',
+    music:'music/109.mp3',
+    lrc: []
+  },
+  {
+    num:'0110', title:'내게 오는 길', artist:'성시경',
+    cover:'image/110.png',
+    music:'music/110.mp3',
+    lrc: []
+  },
+  {
+    num:'0111', title:'너의 모든 순간', artist:'성시경',
+    cover:'image/111.png',
+    music:'music/111.mp3',
+    lrc: []
+  },
+  {
+    num:'0112', title:'희재', artist:'성시경',
+    cover:'image/112.png',
+    music:'music/112.mp3',
+    lrc: []
+  },
+  {
+    num:'0113', title:'다시 만난 세계', artist:'소녀시대',
+    cover:'image/113.png',
+    music:'music/113.mp3',
+    lrc: []
+  },
+  {
+    num:'0114', title:'소원을 말해봐', artist:'소녀시대',
+    cover:'image/114.png',
+    music:'music/114.mp3',
+    lrc: []
+  },
+  {
+    num:'0115', title:'훗', artist:'소녀시대',
+    cover:'image/115.png',
+    music:'music/115.mp3',
+    lrc: []
+  },
+  {
+    num:'0116', title:'힘 내!', artist:'소녀시대',
+    cover:'image/116.png',
+    music:'music/116.mp3',
+    lrc: []
+  },
+  {
+    num:'0117', title:'Gee', artist:'소녀시대',
+    cover:'image/117.png',
+    music:'music/117.mp3',
+    lrc: []
+  },
+  {
+    num:'0118', title:'Goodbye', artist:'소녀시대',
+    cover:'image/118.png',
+    music:'music/118.mp3',
+    lrc: []
+  },
+  {
+    num:'0119', title:'Kissing You', artist:'소녀시대',
+    cover:'image/119.png',
+    music:'music/119.mp3',
+    lrc: []
+  },
+  {
+    num:'0120', title:'Lion Heart', artist:'소녀시대',
+    cover:'image/120.png',
+    music:'music/120.mp3',
+    lrc: []
+  },
+  {
+    num:'0121', title:'Mr.Mr.', artist:'소녀시대',
+    cover:'image/121.png',
+    music:'music/121.mp3',
+    lrc: []
+  },
+  {
+    num:'0122', title:'Oh!', artist:'소녀시대',
+    cover:'image/122.png',
+    music:'music/122.mp3',
+    lrc: []
+  },
+  {
+    num:'0123', title:'PARTY', artist:'소녀시대',
+    cover:'image/123.png',
+    music:'music/123.mp3',
+    lrc: []
+  },
+  {
+    num:'0124', title:'Run Devil Run', artist:'소녀시대',
+    cover:'image/124.png',
+    music:'music/124.mp3',
+    lrc: []
+  },
+  {
+    num:'0125', title:'The Boys', artist:'소녀시대',
+    cover:'image/125.png',
+    music:'music/125.mp3',
+    lrc: []
+  },
+  {
+    num:'0126', title:'어른', artist:'손디아',
+    cover:'image/126.png',
+    music:'music/126.mp3',
+    lrc: []
+  },
+  {
+    num:'0127', title:'추워요', artist:'송지은',
+    cover:'image/127.png',
+    music:'music/127.mp3',
+    lrc: []
+  },
+  {
+    num:'0128', title:'오래된 노래', artist:'스탠딩 에그',
+    cover:'image/128.png',
+    music:'music/128.mp3',
+    lrc: []
+  },
+  {
+    num:'0129', title:'그런사람 또 없습니다', artist:'승희',
+    cover:'image/129.png',
+    music:'music/129.mp3',
+    lrc: []
+  },
+  {
+    num:'0130', title:'서시', artist:'신성우',
+    cover:'image/130.png',
+    music:'music/130.mp3',
+    lrc: []
+  },
+  {
+    num:'0131', title:'사랑밖엔 난 몰라', artist:'심수봉',
+    cover:'image/131.png',
+    music:'music/131.mp3',
+    lrc: []
+  },
+  {
+    num:'0132', title:'가을 아침', artist:'아이유',
+    cover:'image/132.png',
+    music:'music/132.mp3',
+    lrc: []
+  },
+  {
+    num:'0133', title:'겨울잠', artist:'아이유',
+    cover:'image/133.png',
+    music:'music/133.mp3',
+    lrc: []
+  },
+  {
+    num:'0134', title:'그 사람', artist:'아이유',
+    cover:'image/134.png',
+    music:'music/134.mp3',
+    lrc: []
+  },
+  {
+    num:'0135', title:'금요일에 만나요', artist:'아이유',
+    cover:'image/135.png',
+    music:'music/135.mp3',
+    lrc: []
+  },
+  {
+    num:'0136', title:'나만 몰랐던 이야기', artist:'아이유',
+    cover:'image/136.png',
+    music:'music/136.mp3',
+    lrc: []
+  },
+  {
+    num:'0137', title:'내 손을 잡아', artist:'아이유',
+    cover:'image/137.png',
+    music:'music/137.mp3',
+    lrc: []
+  },
+  {
+    num:'0138', title:'드라마', artist:'아이유',
+    cover:'image/138.png',
+    music:'music/138.mp3',
+    lrc: []
+  },
+  {
+    num:'0139', title:'러브레터', artist:'아이유',
+    cover:'image/139.png',
+    music:'music/139.mp3',
+    lrc: []
+  },
+  {
+    num:'0140', title:'마음', artist:'아이유',
+    cover:'image/140.png',
+    music:'music/140.mp3',
+    lrc: []
+  },
+  {
+    num:'0141', title:'마음을 드려요', artist:'아이유',
+    cover:'image/141.png',
+    music:'music/141.mp3',
+    lrc: []
+  },
+  {
+    num:'0142', title:'무릎', artist:'아이유',
+    cover:'image/142.png',
+    music:'music/142.mp3',
+    lrc: []
+  },
+  {
+    num:'0143', title:'바람꽃', artist:'아이유',
+    cover:'image/143.png',
+    music:'music/143.mp3',
+    lrc: []
+  },
+  {
+    num:'0144', title:'밤편지', artist:'아이유',
+    cover:'image/144.png',
+    music:'music/144.mp3',
+    lrc: []
+  },
+  {
+    num:'0145', title:'복숭아', artist:'아이유',
+    cover:'image/145.png',
+    music:'music/145.mp3',
+    lrc: []
+  },
+  {
+    num:'0146', title:'얼음꽃', artist:'아이유',
+    cover:'image/146.png',
+    music:'music/146.mp3',
+    lrc: []
+  },
+  {
+    num:'0147', title:'이런 엔딩', artist:'아이유',
+    cover:'image/147.png',
+    music:'music/147.mp3',
+    lrc: []
+  },
+  {
+    num:'0148', title:'있잖아', artist:'아이유',
+    cover:'image/148.png',
+    music:'music/148.mp3',
+    lrc: []
+  },
+  {
+    num:'0150', title:'정거장', artist:'아이유',
+    cover:'image/150.png',
+    music:'music/150.mp3',
+    lrc: []
+  },
+  {
+    num:'0151', title:'하루 끝', artist:'아이유',
+    cover:'image/151.png',
+    music:'music/151.mp3',
+    lrc: []
+  },
+  {
+    num:'0152', title:'Blueming', artist:'아이유',
+    cover:'image/152.png',
+    music:'music/152.mp3',
+    lrc: []
+  },
+  {
+    num:'0153', title:'Someday', artist:'아이유',
+    cover:'image/153.png',
+    music:'music/153.mp3',
+    lrc: []
+  },
+  {
+    num:'0154', title:'Rain Drop', artist:'아이유',
+    cover:'image/154.png',
+    music:'music/154.mp3',
+    lrc: []
+  },
+  {
+    num:'0155', title:'상사화', artist:'안예은',
+    cover:'image/155.png',
+    music:'music/155.mp3',
+    lrc: []
+  },
+  {
+    num:'0156', title:'365일', artist:'알리',
+    cover:'image/156.png',
+    music:'music/156.mp3',
+    lrc: []
+  },
+  {
+    num:'0157', title:'지우개', artist:'알리',
+    cover:'image/157.png',
+    music:'music/157.mp3',
+    lrc: []
+  },
+  {
+    num:'0158', title:'펑펑', artist:'알리',
+    cover:'image/158.png',
+    music:'music/158.mp3',
+    lrc: []
+  },
+  {
+    num:'0159', title:'너무 보고싶어', artist:'어쿠스틱 콜라보',
+    cover:'image/159.png',
+    music:'music/159.mp3',
+    lrc: []
+  },
+  {
+    num:'0160', title:'묘해, 너와', artist:'어쿠스틱 콜라보',
+    cover:'image/160.png',
+    music:'music/160.mp3',
+    lrc: []
+  },
+  {
+    num:'0161', title:'초대', artist:'엄정화',
+    cover:'image/161.png',
+    music:'music/161.mp3',
+    lrc: []
+  },
+  {
+    num:'0162', title:'어떻게 지내', artist:'오반',
+    cover:'image/162.png',
+    music:'music/162.mp3',
+    lrc: []
+  },
+  {
+    num:'0163', title:'이대로 멈춰', artist:'유성은',
+    cover:'image/163.png',
+    music:'music/163.mp3',
+    lrc: []
+  },
+  {
+    num:'0164', title:'사랑하기 때문에', artist:'유재하',
+    cover:'image/164.png',
+    music:'music/164.mp3',
+    lrc: []
+  },
+  {
+    num:'0165', title:'기다리다', artist:'윤하',
+    cover:'image/165.png',
+    music:'music/165.mp3',
+    lrc: []
+  },
+  {
+    num:'0166', title:'느린 우체통', artist:'윤하',
+    cover:'image/166.png',
+    music:'music/166.mp3',
+    lrc: []
+  },
+  {
+    num:'0167', title:'바람', artist:'윤하',
+    cover:'image/167.png',
+    music:'music/167.mp3',
+    lrc: []
+  },
+  {
+    num:'0168', title:'비가 내리는 날에는', artist:'윤하',
+    cover:'image/168.png',
+    music:'music/168.mp3',
+    lrc: []
+  },
+  {
+    num:'0169', title:'비밀번호 486', artist:'윤하',
+    cover:'image/169.png',
+    music:'music/169.mp3',
+    lrc: []
+  },
+  {
+    num:'0170', title:'사건의 지평선', artist:'윤하',
+    cover:'image/170.png',
+    music:'music/170.mp3',
+    lrc: []
+  },
+  {
+    num:'0171', title:'오늘 헤어졌어요', artist:'윤하',
+    cover:'image/171.png',
+    music:'music/171.mp3',
+    lrc: []
+  },
+  {
+    num:'0172', title:'우리가 헤어진 진짜 이유', artist:'윤하',
+    cover:'image/172.png',
+    music:'music/172.mp3',
+    lrc: []
+  },
+  {
+    num:'0173', title:'깊은 밤을 날아서', artist:'이문세',
+    cover:'image/173.png',
+    music:'music/173.mp3',
+    lrc: []
+  },
+  {
+    num:'0174', title:'언젠가는', artist:'이상은',
+    cover:'image/174.png',
+    music:'music/174.mp3',
+    lrc: []
+  },
+  {
+    num:'0175', title:'나 항상 그대를', artist:'이선희',
+    cover:'image/175.png',
+    music:'music/175.mp3',
+    lrc: []
+  },
+  {
+    num:'0176', title:'여우비', artist:'이선희',
+    cover:'image/176.png',
+    music:'music/176.mp3',
+    lrc: []
+  },
+  {
+    num:'0177', title:'인연', artist:'이선희',
+    cover:'image/177.png',
+    music:'music/177.mp3',
+    lrc: []
+  },
+  {
+    num:'0178', title:'바람이 분다', artist:'이소라',
+    cover:'image/178.png',
+    music:'music/178.mp3',
+    lrc: []
+  },
+  {
+    num:'0179', title:'잊혀진 계절', artist:'이용',
+    cover:'image/179.png',
+    music:'music/179.mp3',
+    lrc: []
+  },
+  {
+    num:'0180', title:'천상연', artist:'이창섭',
+    cover:'image/180.png',
+    music:'music/180.mp3',
+    lrc: []
+  },
+  {
+    num:'0181', title:'1, 2, 3, 4', artist:'이하이',
+    cover:'image/181.png',
+    music:'music/181.mp3',
+    lrc: []
+  },
+  {
+    num:'0182', title:'한숨', artist:'이하이',
+    cover:'image/182.png',
+    music:'music/182.mp3',
+    lrc: []
+  },
+  {
+    num:'0183', title:'사랑은 늘 도망가', artist:'임영웅',
+    cover:'image/183.png',
+    music:'music/183.mp3',
+    lrc: []
+  },
+  {
+    num:'0184', title:'화장을 고치고', artist:'왁스',
+    cover:'image/184.png',
+    music:'music/184.mp3',
+    lrc: []
+  },
+  {
+    num:'0185', title:'스물다섯, 스물하나', artist:'자우림',
+    cover:'image/185.png',
+    music:'music/185.mp3',
+    lrc: []
+  },
+  {
+    num:'0186', title:'사랑하긴 했었나요 스쳐가는 인연이었나요', artist:'잔나비',
+    cover:'image/186.png',
+    music:'music/186.mp3',
+    lrc: []
+  },
+  {
+    num:'0187', title:'주저하는 연인들을 위해', artist:'잔나비',
+    cover:'image/187.png',
+    music:'music/187.mp3',
+    lrc: []
+  },
+  {
+    num:'0188', title:'내게 남은 사랑을 드릴께요', artist:'장혜리',
+    cover:'image/188.png',
+    music:'music/188.mp3',
+    lrc: []
+  },
+  {
+    num:'0189', title:'사랑하게 될 줄 알았어', artist:'전미도',
+    cover:'image/189.png',
+    music:'music/189.mp3',
+    lrc: []
+  },
+  {
+    num:'0190', title:'너였다면', artist:'정승환',
+    cover:'image/190.png',
+    music:'music/190.mp3',
+    lrc: []
+  },
+  {
+    num:'0191', title:'눈사람', artist:'정승환',
+    cover:'image/191.png',
+    music:'music/191.mp3',
+    lrc: []
+  },
+  {
+    num:'0192', title:'안아줘', artist:'정준일',
+    cover:'image/192.png',
+    music:'music/192.mp3',
+    lrc: []
+  },
+  {
+    num:'0193', title:'첫 눈', artist:'정준일',
+    cover:'image/193.png',
+    music:'music/193.mp3',
+    lrc: []
+  },
+  {
+    num:'0194', title:'아로하', artist:'조정석',
+    cover:'image/194.png',
+    music:'music/194.mp3',
+    lrc: []
+  },
+  {
+    num:'0195', title:'하루의 끝', artist:'종현',
+    cover:'image/195.png',
+    music:'music/195.mp3',
+    lrc: []
+  },
+  {
+    num:'0196', title:'술 한잔 해요', artist:'지아',
+    cover:'image/196.png',
+    music:'music/196.mp3',
+    lrc: []
+  },
+  {
+    num:'0197', title:'또르르', artist:'지연',
+    cover:'image/197.png',
+    music:'music/197.mp3',
+    lrc: []
+  },
+  {
+    num:'0198', title:'내일을 묻는다', artist:'제이레빗',
+    cover:'image/198.png',
+    music:'music/198.mp3',
+    lrc: []
+  },
+  {
+    num:'0199', title:'선잠', artist:'제이레빗',
+    cover:'image/199.png',
+    music:'music/199.mp3',
+    lrc: []
+  },
+  {
+    num:'0200', title:'커플', artist:'젝스키스',
+    cover:'image/200.png',
+    music:'music/200.mp3',
+    lrc: []
+  },
+  {
+    num:'0201', title:'잘 지내자, 우리', artist:'최유리',
+    cover:'image/201.png',
+    music:'music/201.mp3',
+    lrc: []
+  },
+  {
+    num:'0202', title:'가을밤 떠난 너', artist:'케이시',
+    cover:'image/202.png',
+    music:'music/202.mp3',
+    lrc: []
+  },
+  {
+    num:'0203', title:'그때가 좋았어', artist:'케이시',
+    cover:'image/203.png',
+    music:'music/203.mp3',
+    lrc: []
+  },
+  {
+    num:'0204', title:'진심이 담긴 노래', artist:'케이시',
+    cover:'image/204.png',
+    music:'music/204.mp3',
+    lrc: []
+  },
+  {
+    num:'0205', title:'일과 이분의 일', artist:'투투',
+    cover:'image/205.png',
+    music:'music/205.mp3',
+    lrc: []
+  },
+  {
+    num:'0206', title:'눈, 코, 입', artist:'태양',
+    cover:'image/206.png',
+    music:'music/206.mp3',
+    lrc: []
+  },
+  {
+    num:'0207', title:'들리나요', artist:'태연',
+    cover:'image/207.png',
+    music:'music/207.mp3',
+    lrc: []
+  },
+  {
+    num:'0208', title:'만약에', artist:'태연',
+    cover:'image/208.png',
+    music:'music/208.mp3',
+    lrc: []
+  },
+  {
+    num:'0209', title:'안부', artist:'펀치',
+    cover:'image/209.png',
+    music:'music/209.mp3',
+    lrc: []
+  },
+  {
+    num:'0210', title:'모든 날, 모든 순간', artist:'폴킴',
+    cover:'image/210.png',
+    music:'music/210.mp3',
+    lrc: []
+  },
+  {
+    num:'0211', title:'그대라는 사치', artist:'한동근',
+    cover:'image/211.png',
+    music:'music/211.mp3',
+    lrc: []
+  },
+  {
+    num:'0212', title:'사랑하게 될 거야', artist:'한로로',
+    cover:'image/212.png',
+    music:'music/212.mp3',
+    lrc: []
+  },
+  {
+    num:'0213', title:'입춘', artist:'한로로',
+    cover:'image/213.png',
+    music:'music/213.mp3',
+    lrc: []
+  },
+  {
+    num:'0214', title:'0+0', artist:'한로로',
+    cover:'image/214.png',
+    music:'music/214.mp3',
+    lrc: []
+  },
+  {
+    num:'0215', title:'그댄 달라요', artist:'한예슬',
+    cover:'image/215.png',
+    music:'music/215.mp3',
+    lrc: []
+  },
+  {
+    num:'0216', title:'넌 어디에', artist:'헤이즈',
+    cover:'image/216.png',
+    music:'music/216.mp3',
+    lrc: []
+  },
+  {
+    num:'0217', title:'내 맘을 볼 수 있나요', artist:'헤이즈',
+    cover:'image/217.png',
+    music:'music/217.mp3',
+    lrc: []
+  },
+  {
+    num:'0218', title:'비가 오는 날엔', artist:'헤이즈',
+    cover:'image/218.png',
+    music:'music/218.mp3',
+    lrc: []
+  },
+  {
+    num:'0219', title:'비도 오고 그래서', artist:'헤이즈',
+    cover:'image/219.png',
+    music:'music/219.mp3',
+    lrc: []
+  },
+  {
+    num:'0220', title:'어떨 것 같아', artist:'헤일',
+    cover:'image/220.png',
+    music:'music/220.mp3',
+    lrc: []
+  },
+  {
+    num:'0221', title:'나는 반딧불', artist:'황가람',
+    cover:'image/221.png',
+    music:'music/221.mp3',
+    lrc: []
+  },
+  {
+    num:'0222', title:'취하고 싶다', artist:'황인욱',
+    cover:'image/222.png',
+    music:'music/222.mp3',
+    lrc: []
+  },
+  {
+    num:'0223', title:'포장마차', artist:'황인욱',
+    cover:'image/223.png',
+    music:'music/223.mp3',
+    lrc: []
+  },
+  {
+    num:'0224', title:'한 페이지가 될 수 있게', artist:'DAY6',
+    cover:'image/224.png',
+    music:'music/224.mp3',
+    lrc: []
+  },
+  {
+    num:'0225', title:'HAPPY', artist:'DAY6',
+    cover:'image/225.png',
+    music:'music/225.mp3',
+    lrc: []
+  },
+  {
+    num:'0226', title:'막차', artist:'HYNN',
+    cover:'image/226.png',
+    music:'music/226.mp3',
+    lrc: []
+  },
+  {
+    num:'0227', title:'응급실', artist:'izi',
+    cover:'image/227.png',
+    music:'music/227.mp3',
+    lrc: []
+  },
+  {
+    num:'0228', title:'그라데이션', artist:'10CM',
+    cover:'image/228.png',
+    music:'music/228.mp3',
+    lrc: []
+  },
+  {
+    num:'0229', title:'사랑은 은하수 다방에서', artist:'10CM',
+    cover:'image/229.png',
+    music:'music/229.mp3',
+    lrc: []
+  },
+  {
+    num:'0230', title:'스토커', artist:'10CM',
+    cover:'image/230.png',
+    music:'music/230.mp3',
+    lrc: []
+  },
+  {
+    num:'0231', title:'애상', artist:'10CM',
+    cover:'image/231.png',
+    music:'music/231.mp3',
+    lrc: []
+  },
+  {
+    num:'0232', title:'폰서트', artist:'10CM',
+    cover:'image/232.png',
+    music:'music/232.mp3',
+    lrc: []
+  },
+  {
+    num:'0233', title:'듣는편지', artist:'40',
+    cover:'image/233.png',
+    music:'music/233.mp3',
+    lrc: []
+  },
+  {
+    num:'0234', title:'너의 번호를 누르고', artist:'#안녕',
+    cover:'image/234.png',
+    music:'music/234.mp3',
+    lrc: []
+  },
   // 여기에 곡을 계속 추가하세요.
   // ──────────────────────────────────────────────────────────────
 ];
@@ -1254,9 +2912,56 @@ const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','�
 function cho(s){return[...s].map(c=>{const code=c.charCodeAt(0)-0xAC00;return(code>=0&&code<=11171)?CHO[Math.floor(code/588)]:c;}).join('')}
 function match(s,q){const lq=q.toLowerCase();return s.num.includes(q)||s.title.toLowerCase().includes(lq)||s.artist.toLowerCase().includes(lq)||cho(s.title).includes(q)}
 function fmt(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='sp')updatePlay();if(id==='sm')renderQ()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='sp')updatePlay();if(id==='sm'){renderQ();renderBook()}}
 let toastT;
 function toast(msg){clearTimeout(toastT);const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');toastT=setTimeout(()=>el.classList.remove('show'),2000)}
+
+// ── SONG BOOK (알파벳 인덱스 카드 목록) ──
+const BOOK_COLORS=['#ff6b81','#ffd166','#4fffb0','#5c9eff','#b39ddb','#ff8a65'];
+const NAV_GROUPS=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','#'];
+const CHO_MAP={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+function groupKey(name){
+  const c=(name||'').trim()[0]||'';
+  const code=c.charCodeAt(0)-0xAC00;
+  if(code>=0&&code<=11171){const g=CHO[Math.floor(code/588)];return CHO_MAP[g]||g}
+  return '#';
+}
+function groupColor(key){const i=NAV_GROUPS.indexOf(key);return BOOK_COLORS[(i<0?NAV_GROUPS.length-1:i)%BOOK_COLORS.length]}
+const artistMap={};
+SONGS.forEach(s=>{(artistMap[s.artist]=artistMap[s.artist]||[]).push(s)});
+const artistList=Object.keys(artistMap).map(a=>({artist:a,songs:artistMap[a],key:groupKey(a)})).sort((a,b)=>a.artist.localeCompare(b.artist,'ko'));
+
+function renderBook(){
+  const msEl=document.getElementById('ms');if(!msEl)return;
+  const q=msEl.value.trim();
+  const list=artistList.filter(a=>!q||a.artist.toLowerCase().includes(q.toLowerCase())||cho(a.artist).includes(q)||a.songs.some(s=>match(s,q)));
+  const grid=document.getElementById('bookGrid');
+  if(!list.length){grid.innerHTML='<div class="nores">검색 결과 없음</div>';return}
+  grid.innerHTML=list.map(a=>{
+    const color=groupColor(a.key);
+    const songs=q?a.songs.filter(s=>match(s,q)):a.songs;
+    return '<div class="book-card" style="--bc:'+color+'" data-group="'+a.key+'">'
+      +'<div class="bc-hd"><span class="bc-dot" style="background:'+color+'"></span><span class="bc-artist">'+a.artist+'</span><span class="bc-count">'+a.songs.length+'</span></div>'
+      +'<div class="bc-songs">'+songs.map(s=>'<div class="bc-song" onclick="playNow(\''+s.num+'\')">'+s.title+'</div>').join('')+'</div>'
+      +'</div>';
+  }).join('');
+}
+function jumpAlpha(key){
+  const card=document.querySelector('#bookGrid .book-card[data-group="'+key+'"]');
+  if(card)card.scrollIntoView({behavior:'smooth',block:'start'});else toast('해당 항목 없음')
+}
+function initAlphaNav(){
+  document.getElementById('alphaNav').innerHTML=NAV_GROUPS.map((g,i)=>'<span class="an-btn" style="color:'+BOOK_COLORS[i%BOOK_COLORS.length]+'" onclick="jumpAlpha(\''+g+'\')">'+g+'</span>').join('');
+}
+// 클릭하면 바로 재생: 대기열 맨 앞에 넣고 진행 화면으로 이동
+function playNow(num){
+  const s=SONGS.find(x=>x.num===num);if(!s)return;
+  queue=queue.filter(q=>q.num!==num);
+  queue.unshift(Object.assign({},s));
+  if(playing)stopPlay();
+  show('sp');
+  toast('▶ '+s.title+' 재생');
+}
 
 // ── SEARCH ──
 function goSearch(){const q=document.getElementById('ms').value.trim();openSearch(q)}
@@ -1268,7 +2973,7 @@ function lsearch(){
   const res=SONGS.filter(s=>match(s,q));
   document.getElementById('rcnt').textContent=res.length+'곡';
   if(!res.length){ra.innerHTML='<div class="nores">검색 결과 없음</div>';return}
-  ra.innerHTML=res.map(s=>'<div class="rrow" onclick="openModal(\''+s.num+'\')"><span class="rnum">'+s.num+'</span><div><div class="rtitle">'+s.title+'</div><div class="rartist">'+s.artist+'</div></div></div>').join('')
+  ra.innerHTML=res.map(s=>'<div class="rrow" onclick="playNow(\''+s.num+'\')"><span class="rnum">'+s.num+'</span><div><div class="rtitle">'+s.title+'</div><div class="rartist">'+s.artist+'</div></div></div>').join('')
 }
 
 // ── QUEUE ──
@@ -1403,7 +3108,7 @@ function spSearchRun(){
   if(!q){ra.innerHTML='<div class="nores">&#128269; 검색어를 입력하세요</div>';return}
   const res=SONGS.filter(s=>match(s,q));
   if(!res.length){ra.innerHTML='<div class="nores">검색 결과 없음</div>';return}
-  ra.innerHTML=res.map(s=>'<div class="rrow" onclick="openModal(\''+s.num+'\')"><span class="rnum">'+s.num+'</span><div><div class="rtitle">'+s.title+'</div><div class="rartist">'+s.artist+'</div></div></div>').join('')
+  ra.innerHTML=res.map(s=>'<div class="rrow" onclick="playNow(\''+s.num+'\')"><span class="rnum">'+s.num+'</span><div><div class="rtitle">'+s.title+'</div><div class="rartist">'+s.artist+'</div></div></div>').join('')
 }
 function setStageBg(url){
   document.getElementById('sp').style.backgroundImage=url?"linear-gradient(rgba(8,8,15,.55),rgba(8,8,15,.82)), url('"+url+"')":'none';
@@ -1593,12 +3298,16 @@ function toggleMute(){
 }
 function randomPick(){
   if(!SONGS.length){toast('\ub4f1\ub85d\ub41c \uacf3 \uc5c6\uc74c');return}
-  openModal(SONGS[Math.floor(Math.random()*SONGS.length)].num);
+  playNow(SONGS[Math.floor(Math.random()*SONGS.length)].num);
 }
-document.getElementById('ms').addEventListener('keydown',function(e){if(e.key==='Enter')goSearch()});
+document.getElementById('ms').addEventListener('keydown',function(e){if(e.key==='Enter')e.target.blur()});
 document.getElementById('si').addEventListener('keydown',function(e){if(e.key==='Enter')lsearch()});
 document.getElementById('spsi').addEventListener('keydown',function(e){if(e.key==='Enter')spSearchRun()});
 renderQ();
+initAlphaNav();
+renderBook();
+document.getElementById('statSongs').textContent=SONGS.length;
+document.getElementById('statArtists').textContent=artistList.length;
 </script>
 </body>
 </html>
